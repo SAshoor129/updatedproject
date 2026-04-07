@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plithos | AI Safety Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="plithos.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar glass">
+      <div class="brand">
+        <div class="brand-mark">P</div>
+        <div>
+          <h1>Plithos</h1>
+          <p>AI Safety Center</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-link active" href="#dashboard">Dashboard</a>
+        <a class="nav-link" href="#live-monitor">Live Monitor</a>
+        <a class="nav-link" href="#alerts">Alerts</a>
+        <a class="nav-link" href="#system">System</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="eyebrow">Detection stack</span>
+        <ul class="stack-list">
+          <li>Violence detection</li>
+          <li>Litter detection</li>
+          <li>Fire and smoke detection</li>
+          <li>Live people counting</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-card">
+        <span class="eyebrow">Quick tips</span>
+        <p>Open this page through the backend server, allow webcam access, then click <strong>Start monitoring</strong>.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar glass" id="dashboard">
+        <div>
+          <p class="eyebrow">Control room</p>
+          <h2>Real-time safety monitoring dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill" id="backendStatus">Checking backend…</span>
+          <button class="btn btn-secondary" id="refreshStatusBtn">Refresh status</button>
+          <button class="btn btn-primary" id="startBtn">Start monitoring</button>
+        </div>
+      </header>
+
+      <section class="hero glass">
+        <div>
+          <p class="eyebrow">Overview</p>
+          <h3>Professional incident detection UI with live browser webcam integration</h3>
+          <p class="hero-copy">The dashboard streams your webcam in the browser, sends snapshots to the API for inference, and shows annotated detections, active alerts, and model health in one place.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="badge neutral">Browser camera</span>
+          <span class="badge success">FastAPI backend</span>
+          <span class="badge info">YOLO + ONNX</span>
+        </div>
+      </section>
+
+      <section class="metrics-grid">
+        <article class="metric-card glass">
+          <span class="metric-label">System state</span>
+          <strong class="metric-value" id="modelsReadyValue">--</strong>
+          <small id="modelsReadySub">Waiting for backend</small>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">People detected</span>
+          <strong class="metric-value" id="peopleCountValue">0</strong>
+          <small>Updated from latest frame</small>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">Violence confidence</span>
+          <strong class="metric-value" id="violenceConfidenceValue">0%</strong>
+          <small>Confidence from latest inference</small>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">Alert count</span>
+          <strong class="metric-value" id="alertCountValue">0</strong>
+          <small>Recent critical and medium alerts</small>
+        </article>
+      </section>
+
+      <section class="content-grid" id="live-monitor">
+        <article class="panel glass camera-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Live monitor</p>
+              <h3>Camera feed</h3>
+            </div>
+            <div class="panel-actions">
+              <span class="badge" id="cameraStateBadge">Idle</span>
+              <button class="btn btn-secondary" id="stopBtn">Stop</button>
+            </div>
+          </div>
+
+          <div class="camera-stage">
+            <video id="rawVideo" autoplay playsinline muted class="media-frame raw-frame"></video>
+            <img id="annotatedFrame" alt="Annotated detection output" class="media-frame annotated-frame" />
+            <div class="camera-overlay">
+              <div>
+                <span class="overlay-label">Latest event</span>
+                <strong id="liveEventText">No incident detected</strong>
+              </div>
+              <span class="badge" id="fpsBadge">0 FPS</span>
+            </div>
+          </div>
+
+          <div class="camera-toolbar">
+            <label>
+              <span>Detection speed</span>
+              <input id="frameIntervalRange" type="range" min="300" max="1800" step="100" value="900" />
+            </label>
+            <span id="frameIntervalValue">900 ms</span>
+          </div>
+        </article>
+
+        <article class="panel glass details-panel" id="system">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Current analysis</p>
+              <h3>Detection summary</h3>
+            </div>
+          </div>
+
+          <div class="result-stack">
+            <div class="result-item">
+              <span>Violence</span>
+              <strong id="violenceState">Normal</strong>
+            </div>
+            <div class="result-item">
+              <span>Litter</span>
+              <strong id="litterState">None</strong>
+            </div>
+            <div class="result-item">
+              <span>Fire / smoke</span>
+              <strong id="fireState">Clear</strong>
+            </div>
+            <div class="result-item">
+              <span>Last updated</span>
+              <strong id="lastUpdatedValue">--</strong>
+            </div>
+          </div>
+
+          <div class="system-box">
+            <h4>Backend details</h4>
+            <pre id="backendInfo">Waiting for status...</pre>
+          </div>
+        </article>
+      </section>
+
+      <section class="content-grid lower-grid">
+        <article class="panel glass" id="alerts">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Incident queue</p>
+              <h3>Recent alerts</h3>
+            </div>
+          </div>
+          <div class="alert-list" id="alertList">
+            <div class="empty-state">No alerts yet.</div>
+          </div>
+        </article>
+
+        <article class="panel glass">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">How to run</p>
+              <h3>Startup guide</h3>
+            </div>
+          </div>
+          <ol class="guide-list">
+            <li>Install dependencies from <code>Requirements.txt</code>.</li>
+            <li>Run <code>python api.py</code> or use the included Windows launcher.</li>
+            <li>Open <code>http://localhost:8000</code> in your browser.</li>
+            <li>Allow webcam access and click <strong>Start monitoring</strong>.</li>
+          </ol>
+          <div class="system-box compact">
+            <h4>Notes</h4>
+            <p>This UI uses the browser webcam, so it avoids the common desktop camera-index issue from <code>cv2.VideoCapture(1)</code>. The desktop detector can still be used separately if needed.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="plithos.js"></script>
+</body>
+</html>
